@@ -27,7 +27,12 @@ export interface PaymentRange {
   step: string | number;
   default: string | number;
   current: string | number;
+  /** Locked by the dealer. Only paymentDetailsList knows: calculatePayment always says false. */
+  fixed?: boolean | null;
 }
+
+export type InterestType = 'FIXED' | 'VARIABLE';
+export type CreditIntermediaryRole = 'TIED' | 'INDEPENDENT';
 
 export interface PaymentResponse {
   financialOptionId: string;
@@ -42,6 +47,14 @@ export interface PaymentResponse {
   totalCreditCost: string | number;
   totalResidualValue: string | number;
   loanAmount: string | number;
+  totalAmountToPay?: string | number | null;
+  numberOfInstallments?: number | null;
+  finalPayment?: string | number | null;
+  interestType?: InterestType | null;
+  intermediaryRole?: CreditIntermediaryRole | null;
+  registrationFee?: string | number | null;
+  vehiclePrice?: string | number | null;
+  totalVehicleCost?: string | number | null;
   imageUrl?: string | null;
   link?: string | null;
   linkText?: string | null;

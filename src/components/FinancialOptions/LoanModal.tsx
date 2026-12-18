@@ -5,17 +5,18 @@ import useLoanCalculation from '../../Gql/ad/useLoanCalculation';
 import { adEvent, num, range } from '../../Gql/ad/view';
 import useAdContext from '../../State/Ad/AdContext';
 import useSettings from '../../State/Settings/useSettings';
-import { numberSeparator } from '../../utils/formats';
+import { formatRate, numberSeparator } from '../../utils/formats';
 import PubSub from '../../utils/pubsub/pubsub';
-import { ButtonClear, ButtonContent } from '../Button';
 import Content from '../Content';
 import { ContentLogo, ContentLogoMedia, ContentLogoText } from '../ContentLogo';
 import { CreditorDisclaimer } from '../CreditorDisclaimer';
 import DataList from '../DataList';
+import { H3 } from '../Heading';
+import LoanSummary from '../LoanSummary';
 import LogoBox from '../LogoBox';
 import Modal from '../Modal';
-import { ModalFoldout, ModalFoldoutBody } from '../Modal/wrapper';
 import SliderWithLabel from '../RangeSlider/SliderWithLabel';
+import RangeSliderLabel from '../RangeSliderLabel';
 import { Repeat, RepeatSmall, RepeatTiny } from '../Repeat';
 
 const stepGenerator = (
@@ -40,20 +41,25 @@ interface LoanModalProps {
   onClose: () => void;
 }
 
+/** A term the dealer has locked: its value, never a slider (2026:1011 wants it shown). */
+const LockedTerm = ({ label, value, note }: { label: string; value: string; note: string }) => (
+  <>
+    <RepeatTiny>
+      <RangeSliderLabel label={label} value={value} />
+    </RepeatTiny>
+    <RepeatTiny>
+      <Content small>
+        <p>{note}</p>
+      </Content>
+    </RepeatTiny>
+  </>
+);
+
 const LoanModal = ({ loan: option, onClose }: LoanModalProps) => {
   const { t } = useTranslation();
   const ad = useAdContext();
   const { publicApi, marketCode } = useSettings();
-  const [extend, setExtend] = React.useState(false);
-
   const trackPayload = useMemo(() => adEvent(ad), [ad]);
-
-  const onToggleExtend = React.useCallback(() => {
-    if (!extend) {
-      PubSub.publish('FinanceInterest', trackPayload);
-    }
-    setExtend(!extend);
-  }, [extend]);
 
   const [variables, setVariables] = useState({
     duration: num(option.duration?.current),
@@ -108,6 +114,8 @@ const LoanModal = ({ loan: option, onClose }: LoanModalProps) => {
   const residualCurrent = (residualRange?.current || 0) * 100;
   const residualMin = (residualRange?.min || 0) * 100;
   const residualMax = (residualRange?.max || 0) * 100;
+  // 0.55 * 100 is 55.00000000000001: round what is shown as text.
+  const residualPercent = Math.round(residualCurrent * 100) / 100;
   const residualSteps = stepGenerator((residualRange?.step || 0) * 100, residualMax);
   const onResidualChange = useCallback(
     (values: readonly number[]) => {
@@ -117,11 +125,96 @@ const LoanModal = ({ loan: option, onClose }: LoanModalProps) => {
     [variables, trackPayload]
   );
 
-  const interestText = ((num(payment?.interest) || 0) * 100).toFixed(2);
-  const effectiveInterestText = ((num(payment?.effectiveInterest) || 0) * 100).toFixed(2);
+  const money = (value: number) => `${numberSeparator(value)} ${t('currency.default')}`;
+  const months = (value: number) => `${value} ${t('item.financialOptions.months')}`;
+  // From the list: calculatePayment always answers fixed: false.
+  const locked = {
+    downPayment: !!option.downPayment?.fixed,
+    duration: !!option.duration?.fixed,
+    residual: !!option.residual?.fixed,
+  };
+  const lockedNote = t('item.financialOptions.lockedByDealer');
+
+  const interestText = formatRate(num(payment?.interest), marketCode);
+  const effectiveInterestText = formatRate(num(payment?.effectiveInterest), marketCode);
   const monthlyCost = num(payment?.monthlyCost);
+  const interestType = payment?.interestType || option.interestType;
+  const interestTypeText = interestType
+    ? ` ${t(`item.financialOptions.interestType.${interestType}`)}`
+    : '';
+  const administrationFee = num(payment?.administrationFee) ?? num(option.administrationFee) ?? 0;
+  const setupFee = num(payment?.setupFee) ?? num(option.setupFee) ?? 0;
+  const institution = payment?.financialInstitution || option.financialInstitution;
+  const intermediaryRole = payment?.intermediaryRole || option.intermediaryRole;
+  const sellerName = ad.branch?.displayName || undefined;
+  const cashPrice = num(payment?.vehiclePrice) ?? num(ad.pricing?.cash?.price.amount);
+  const loanAmount = num(payment?.loanAmount);
+  const finalPayment = num(payment?.finalPayment) ?? num(payment?.totalResidualValue);
+  const registrationFee = num(payment?.registrationFee);
+  const totalAmountToPay = num(payment?.totalAmountToPay);
+  const totalVehicleCost = num(payment?.totalVehicleCost);
   const image = option.imageUrl || undefined;
   const name = option.name || option.financialInstitution;
+
+  // The representative example: every row the law asks for that has a value.
+  const example: { label: string; value: string }[] = [
+    ...(cashPrice
+      ? [{ label: t('item.financialOptions.cashPrice'), value: money(cashPrice) }]
+      : []),
+    { label: t('item.financialOptions.downPayment'), value: money(downPaymentCurrent) },
+    ...(loanAmount
+      ? [{ label: t('item.financialOptions.loanAmount'), value: money(loanAmount) }]
+      : []),
+    { label: t('item.financialOptions.interest'), value: `${interestText}${interestTypeText}` },
+    { label: t('item.financialOptions.effectiveinterest'), value: effectiveInterestText },
+    { label: t('item.financialOptions.fixedTerm'), value: months(durationCurrent) },
+    ...(monthlyCost
+      ? [
+          {
+            label: t('item.financialOptions.instalments'),
+            value: `${payment?.numberOfInstallments ?? durationCurrent} × ${money(monthlyCost)}`,
+          },
+        ]
+      : []),
+    ...(finalPayment
+      ? [
+          {
+            label: t('item.financialOptions.finalPayment', { percent: residualPercent }),
+            value: money(finalPayment),
+          },
+        ]
+      : []),
+    { label: t('item.financialOptions.setupFee'), value: money(setupFee) },
+    ...(registrationFee
+      ? [{ label: t('item.financialOptions.registrationFee'), value: money(registrationFee) }]
+      : []),
+    {
+      label: t('item.financialOptions.administrationFee'),
+      value: `${numberSeparator(administrationFee)} ${t('currency.monthly')}`,
+    },
+    {
+      label: t('item.financialOptions.totalCreditCost'),
+      value: money(num(payment?.totalCreditCost) || 0),
+    },
+    ...(totalAmountToPay
+      ? [{ label: t('item.financialOptions.totalAmountToPay'), value: money(totalAmountToPay) }]
+      : []),
+    ...(totalVehicleCost
+      ? [{ label: t('item.financialOptions.totalCost'), value: money(totalVehicleCost) }]
+      : []),
+    ...(institution ? [{ label: t('item.financialOptions.creditor'), value: institution }] : []),
+    ...(intermediaryRole && sellerName
+      ? [
+          {
+            label: t('item.financialOptions.creditIntermediary'),
+            value: t(`item.financialOptions.intermediary.${intermediaryRole}`, {
+              seller: sellerName,
+              institution: institution || '',
+            }),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Modal title={t('item.financialOptions.loanOptions')} onClose={onClose}>
@@ -151,107 +244,103 @@ const LoanModal = ({ loan: option, onClose }: LoanModalProps) => {
       )}
       <Repeat>
         <RepeatSmall>
-          <SliderWithLabel
-            label={t('item.financialOptions.downPayment')}
-            values={[downPaymentCurrent]}
-            domain={[downPaymentMin, downPaymentMax]}
-            steps={downPaymentSteps}
-            unit={t('currency.default')}
-            loading={loading}
-            onChange={onDownPaymentChange}
-          />
+          {locked.downPayment ? (
+            <LockedTerm
+              label={t('item.financialOptions.downPayment')}
+              value={money(downPaymentCurrent)}
+              note={lockedNote}
+            />
+          ) : (
+            <SliderWithLabel
+              label={t('item.financialOptions.downPayment')}
+              values={[downPaymentCurrent]}
+              domain={[downPaymentMin, downPaymentMax]}
+              steps={downPaymentSteps}
+              unit={t('currency.default')}
+              loading={loading}
+              onChange={onDownPaymentChange}
+            />
+          )}
         </RepeatSmall>
         <RepeatSmall>
-          <SliderWithLabel
-            label={t('item.financialOptions.duration')}
-            values={[durationCurrent]}
-            domain={[durationMin, durationMax]}
-            steps={durationSteps}
-            unit={t('item.financialOptions.months')}
-            loading={loading}
-            onChange={onDurationChange}
-          />
-        </RepeatSmall>
-        {residual !== undefined && residualMax !== 0 && (
-          <RepeatSmall>
+          {locked.duration ? (
+            <LockedTerm
+              label={t('item.financialOptions.duration')}
+              value={months(durationCurrent)}
+              note={lockedNote}
+            />
+          ) : (
             <SliderWithLabel
-              label={t('item.financialOptions.residual')}
-              values={[residualCurrent]}
-              domain={[residualMin, residualMax]}
-              steps={residualSteps}
-              unit="%"
+              label={t('item.financialOptions.duration')}
+              values={[durationCurrent]}
+              domain={[durationMin, durationMax]}
+              steps={durationSteps}
+              unit={t('item.financialOptions.months')}
               loading={loading}
-              onChange={onResidualChange}
+              onChange={onDurationChange}
+            />
+          )}
+        </RepeatSmall>
+        {locked.residual
+          ? // The lock wins over the range: a term locked at 0 % is never draggable.
+            (residualMax !== 0 || residualCurrent > 0) && (
+              <RepeatSmall>
+                <LockedTerm
+                  label={t('item.financialOptions.residual')}
+                  value={`${residualPercent} %`}
+                  note={lockedNote}
+                />
+              </RepeatSmall>
+            )
+          : residual !== undefined &&
+            residualMax !== 0 && (
+              <RepeatSmall>
+                <SliderWithLabel
+                  label={t('item.financialOptions.residual')}
+                  values={[residualCurrent]}
+                  domain={[residualMin, residualMax]}
+                  steps={residualSteps}
+                  unit="%"
+                  loading={loading}
+                  onChange={onResidualChange}
+                />
+              </RepeatSmall>
+            )}
+        {monthlyCost !== undefined && (
+          <RepeatSmall>
+            <LoanSummary
+              items={[
+                {
+                  label: t('item.financialOptions.monthlyCost'),
+                  value: `${numberSeparator(monthlyCost)} ${t('currency.monthly')}`,
+                  caption:
+                    administrationFee > 0
+                      ? t('item.financialOptions.feeIncluded', {
+                          fee: `${numberSeparator(administrationFee)} ${t('currency.monthly')}`,
+                        })
+                      : undefined,
+                },
+                {
+                  label: t('item.financialOptions.effectiveinterest'),
+                  value: effectiveInterestText,
+                  caption: t('item.financialOptions.interestCaption', {
+                    interest: `${interestText}${interestTypeText}`,
+                  }),
+                },
+              ]}
             />
           </RepeatSmall>
         )}
+
+        {/* Always shown: no "show more" (2026:1011). */}
         <RepeatSmall>
           <RepeatTiny>
-            {monthlyCost !== null && monthlyCost !== undefined && (
-              <Content>{`${numberSeparator(monthlyCost)} ${t('currency.monthly')}*`}</Content>
-            )}
-            <Content small>
-              <p>
-                *
-                {t('item.financialOptions.loanOptionsDisclaimer', {
-                  interest: interestText,
-                  effectiveInterest: effectiveInterestText,
-                })}
-              </p>
-            </Content>
+            <H3 as="h3" noMargin>
+              {t('item.financialOptions.representativeExample')}
+            </H3>
           </RepeatTiny>
+          <DataList items={example} />
         </RepeatSmall>
-
-        <RepeatSmall>
-          <ButtonClear
-            onClick={onToggleExtend}
-            title={
-              extend ? t('common.showLessInformation') || '' : t('common.showMoreInformation') || ''
-            }
-          >
-            <ButtonContent>
-              {extend ? t('common.lessInformation') : t('common.showMoreInformation')}
-            </ButtonContent>
-          </ButtonClear>
-        </RepeatSmall>
-        <>
-          {extend && (
-            <ModalFoldout>
-              <ModalFoldoutBody>
-                <DataList
-                  items={[
-                    {
-                      label: t('item.financialOptions.interest'),
-                      value: `${interestText} %`,
-                    },
-                    {
-                      label: t('item.financialOptions.effectiveinterest'),
-                      value: `${effectiveInterestText} %`,
-                    },
-                    {
-                      label: t('item.financialOptions.setupFee'),
-                      value: `${numberSeparator(num(option.setupFee) || 0)} ${t(
-                        'currency.default'
-                      )}`,
-                    },
-                    {
-                      label: t('item.financialOptions.administrationFee'),
-                      value: `${numberSeparator(num(option.administrationFee) || 0)} ${t(
-                        'currency.monthly'
-                      )}`,
-                    },
-                    {
-                      label: t('item.financialOptions.totalCreditCost'),
-                      value: `${numberSeparator(num(payment?.totalCreditCost) || 0)} ${t(
-                        'currency.default'
-                      )}`,
-                    },
-                  ]}
-                />
-              </ModalFoldoutBody>
-            </ModalFoldout>
-          )}
-        </>
       </Repeat>
       {marketCode === 'SE' && (
         <Repeat>

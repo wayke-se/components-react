@@ -5,7 +5,7 @@ import useLoanCalculation from '../../Gql/ad/useLoanCalculation';
 import { adEvent, num } from '../../Gql/ad/view';
 import useAdContext from '../../State/Ad/AdContext';
 import useSettings from '../../State/Settings/useSettings';
-import { numberSeparator } from '../../utils/formats';
+import { formatRate, numberSeparator } from '../../utils/formats';
 import PubSub from '../../utils/pubsub/pubsub';
 import { ButtonInline } from '../Button';
 import OptionBox from '../OptionBox';
@@ -19,7 +19,7 @@ interface LoanProps {
 const Loan = ({ loan }: LoanProps) => {
   const { t } = useTranslation();
   const ad = useAdContext();
-  const { publicApi } = useSettings();
+  const { publicApi, marketCode } = useSettings();
   const [modal, setModal] = useState(false);
   const toggleModal = useCallback(() => {
     setModal(!modal);
@@ -37,6 +37,8 @@ const Loan = ({ loan }: LoanProps) => {
   const interest = num(payment?.interest);
   const duration = num(payment?.duration?.current);
   const monthlyCost = num(payment?.monthlyCost);
+  const effectiveInterest = num(payment?.effectiveInterest);
+  const administrationFee = num(payment?.administrationFee) ?? num(loan.administrationFee);
   const loanAmount = num(loan.loanAmount);
   const logo = loan.imageUrl || undefined;
 
@@ -56,25 +58,33 @@ const Loan = ({ loan }: LoanProps) => {
       {modal && <LoanModal loan={loan} onClose={toggleModal} />}
       <OptionBox logo={logo} logoAlt={t('common.logotype')}>
         <>
-          <OptionBoxHeading>{`${numberSeparator(monthlyCost)} ${t(
-            'currency.monthly'
-          )}*`}</OptionBoxHeading>
+          {/* The effective rate as prominent as the monthly cost (2026:1011). */}
+          <OptionBoxHeading>{`${numberSeparator(monthlyCost)} ${t('currency.monthly')}`}</OptionBoxHeading>
+          {effectiveInterest !== undefined && (
+            <OptionBoxHeading>
+              {`${t('item.financialOptions.effectiveInterestShort')} ${formatRate(
+                effectiveInterest,
+                marketCode
+              )}`}
+            </OptionBoxHeading>
+          )}
 
           <OptionBoxContent>
             <p>
               {loanAmount && duration
                 ? t('item.financialOptions.payInInstallmentsDetailed', {
-                    amount: `${numberSeparator(loanAmount)} kr`,
+                    amount: `${numberSeparator(loanAmount)} ${t('currency.default')}`,
                     duration,
                   })
                 : t('item.financialOptions.payInInstallments')}
             </p>
 
+            {/* monthlyCost includes the fee. The amount is in the modal. */}
+            {administrationFee !== undefined && administrationFee > 0 && (
+              <p>{t('item.financialOptions.feeNote')}</p>
+            )}
+
             <p>
-              *
-              {t('item.financialOptions.disclaimer', {
-                interest: `${(interest * 100).toFixed(2)}%`,
-              })}{' '}
               <ButtonInline onClick={toggleModal}>{t('common.readMore')}</ButtonInline>
             </p>
           </OptionBoxContent>
