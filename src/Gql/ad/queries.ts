@@ -121,9 +121,10 @@ query Ad($id: ID!) {
           paymentDetailsList {
             financialOptionId name description financialInstitution monthlyCost interest effectiveInterest
             setupFee administrationFee totalCreditCost totalResidualValue loanAmount imageUrl link linkText
-            duration { min max step default current }
-            downPayment { min max step default current }
-            residual { min max step default current }
+            totalAmountToPay numberOfInstallments finalPayment interestType intermediaryRole registrationFee vehiclePrice totalVehicleCost
+            duration { min max step default current fixed }
+            downPayment { min max step default current fixed }
+            residual { min max step default current fixed }
           }
         }
         documents { public { id name contentType uri category sortOrder } }
@@ -150,8 +151,9 @@ query CalculatePayment($id: ID!, $config: PaymentDetailsInput!) {
       iteration {
         commerce {
           calculatePayment(config: $config) {
-            financialOptionId monthlyCost interest effectiveInterest setupFee administrationFee
+            financialOptionId financialInstitution monthlyCost interest effectiveInterest setupFee administrationFee
             totalCreditCost totalResidualValue loanAmount
+            totalAmountToPay numberOfInstallments finalPayment interestType intermediaryRole registrationFee vehiclePrice totalVehicleCost
             duration { min max step default current }
             downPayment { min max step default current }
             residual { min max step default current }

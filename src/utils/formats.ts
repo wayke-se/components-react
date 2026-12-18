@@ -18,6 +18,10 @@ export const numberSeparator = (value: number, n = 0, x = 3, s = ' ', c = '.') =
 
 import { MarketCode } from '../@types/market';
 
+/** A rate (0.0675) as a percentage with two decimals: 6,75 % in SE and NO. */
+export const formatRate = (rate: number | null | undefined, marketCode?: MarketCode) =>
+  `${numberSeparator((rate || 0) * 100, 2, 3, ' ', marketCode === 'SE' || marketCode === 'NO' ? ',' : '.')} %`;
+
 export const dateTimeFormat = {
   YearMonth: 1,
   DayMonth: 2,
