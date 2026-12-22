@@ -1,10 +1,16 @@
 /* Custom Ecom CSS (Optional) */
-/* Overrides the default ecom colors through the custom properties defined on .waykeecom-root */
+/* Overrides the default ecom colors through the custom properties defined on .waykeecom-root. */
+/* Buy online is added last in <body>, so the class is on <body>, see www/index.html. */
 
-.waykeecom-root {
-  --waykeecom--color-primary-main: #ff5a1c;
-  --waykeecom--color-primary-alt: #ffe6dc;
-  --waykeecom--color-link-main: #ff5a1c;
-  --waykeecom--color-action-main: #ff5a1c;
-  --waykeecom--color-action-alt: #ffe6dc;
+.your-company-name .waykeecom-root {
+  --waykeecom-color-fill-brand: #ff5a1c;
+  --waykeecom-color-fill-brand-hover: #e04a10;
+  --waykeecom-color-fill-brand-secondary: #ffe6dc;
+  --waykeecom-color-fill-brand-secondary-hover: #ffd6c5;
+  --waykeecom-color-text-on-fill-brand-secondary: #a83200;
+  --waykeecom-color-fill: #ff5a1c;
+  --waykeecom-color-fill-hover: #e04a10;
+  --waykeecom-color-surface-tertiary: #ffe6dc;
+  --waykeecom-color-link: #ff5a1c;
+  --waykeecom-color-link-hover: #e04a10;
 }
