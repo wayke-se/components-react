@@ -240,17 +240,45 @@ Your rules win over the defaults wherever your stylesheet is loaded. Only change
 
 ### Buy online colors
 
-Buy online (ecom) has its own styles, scoped under `.waykeecom-root` and built on CSS custom properties. To change its colors, override them in a stylesheet that is loaded after `@wayke-se/components-react/style.css`. On the CDN, that is any stylesheet on your page.
+Buy online (ecom) has its own styles, scoped under `.waykeecom-root` and built on CSS custom properties. To change its colors, put a class of your own on `<body>` and override them in a stylesheet that is loaded after `@wayke-se/components-react/style.css`. On the CDN, that is any stylesheet on your page.
+
+```html
+<body class="your-company-name">
+```
 
 ```css
-.waykeecom-root {
-  --waykeecom--color-primary-main: #ff5a1c;
-  --waykeecom--color-primary-alt: #ffe6dc;
-  --waykeecom--color-link-main: #ff5a1c;
-  --waykeecom--color-action-main: #ff5a1c;
-  --waykeecom--color-action-alt: #ffe6dc;
+.your-company-name .waykeecom-root {
+  --waykeecom-color-fill-brand: #ff5a1c;
+  --waykeecom-color-fill-brand-hover: #e04a10;
+  --waykeecom-color-fill-brand-secondary: #ffe6dc;
+  --waykeecom-color-fill-brand-secondary-hover: #ffd6c5;
+  --waykeecom-color-text-on-fill-brand-secondary: #a83200;
+  --waykeecom-color-fill: #ff5a1c;
+  --waykeecom-color-fill-hover: #e04a10;
+  --waykeecom-color-surface-tertiary: #ffe6dc;
+  --waykeecom-color-link: #ff5a1c;
+  --waykeecom-color-link-hover: #e04a10;
 }
 ```
+
+The class has to be on `<body>` or `<html>`, not on an element around the components, since buy online is added last in `<body>`. Keep it in the selector: without it, the two buttons keep the Drive colors with `marketCode: 'NO'`.
+
+The hover colors have their own names, so set them together with the main color. Leave out the colors you don't want to change.
+
+**The names changed in 6.2.0.** The old ones, with two hyphens after `waykeecom`, no longer have any effect. The design is also new, so a color is not used in exactly the same places as before:
+
+| Before 6.2.0 | From 6.2.0 | Used for |
+|--------------|------------|----------|
+| `--waykeecom--color-action-main` | `--waykeecom-color-fill-brand` | The main button of each step |
+| | `--waykeecom-color-fill-brand-hover` | The main button on hover |
+| `--waykeecom--color-action-alt` | `--waykeecom-color-fill-brand-secondary` | The light button |
+| | `--waykeecom-color-fill-brand-secondary-hover` | The light button on hover |
+| | `--waykeecom-color-text-on-fill-brand-secondary` | The text on the light button |
+| `--waykeecom--color-primary-main` | `--waykeecom-color-fill` | Sliders, selected options, step numbers and other buttons |
+| | `--waykeecom-color-fill-hover` | Other buttons on hover |
+| `--waykeecom--color-primary-alt` | `--waykeecom-color-surface-tertiary` | Light panels |
+| `--waykeecom--color-link-main` | `--waykeecom-color-link` | Links |
+| | `--waykeecom-color-link-hover` | Links on hover |
 
 See `@wayke-se/ecom-web/dist/index.css` for all custom properties.
 
