@@ -26,6 +26,8 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
       {
         lng: getLanguage(marketCode),
         fallbackLng: 'en-US',
+        // A property without a hint has '' there; i18next 27 would return the key instead.
+        returnEmptyString: true,
         interpolation: {
           escapeValue: false,
         },

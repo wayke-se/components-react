@@ -91,13 +91,7 @@ export const contactPerson = (ad: Ad): ContactPerson | undefined => {
 };
 
 export type DayKey =
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday'
-  | 'sunday';
+  'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
 export type WeekOpeningHours = Partial<Record<DayKey, { from: string; until: string } | null>>;
 
