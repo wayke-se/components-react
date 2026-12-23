@@ -195,7 +195,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 insurance: 'Försäkring',
                 readMoreAboutInsuranceInNewTab: 'Läs mer om försäkringen (öppnas i ny flik)',
                 personalNumber: 'Personnummer',
-                estimatedAnualMileage: 'Uppskattad körsträcka per år',
+                estimatedAnnualMileage: 'Uppskattad körsträcka per år',
                 showInsurances: 'Visa försäkringar',
                 savePersonalNumberOnThisDevice: 'Spara personnummer på denna enhet',
                 savePersonalNumberOnThisDeviceHelp:
@@ -558,7 +558,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 insurance: 'Forsikring',
                 readMoreAboutInsuranceInNewTab: 'Les mer om forsikring (åpnes i ny fane)',
                 personalNumber: 'Personnummer',
-                estimatedAnualMileage: 'Estimert kjørelengde per år',
+                estimatedAnnualMileage: 'Estimert kjørelengde per år',
                 showInsurances: 'Vis forsikringer',
                 savePersonalNumberOnThisDevice: 'Lagre personlig nummer på denne enheten',
                 savePersonalNumberOnThisDeviceHelp:
@@ -743,7 +743,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 closeModal: 'Close Modal',
                 closePanel: 'Lukk panel',
                 goToHeading: 'Gå til {{heading}}',
-                openDocument: 'Åpne {{dokument}}',
+                openDocument: 'Åpne {{document}}',
                 previousImage: 'Forrige bilde',
                 nextImage: 'Neste bilde',
                 goToImageIndex: 'Gå til bilde {{index}}',
