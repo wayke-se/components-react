@@ -26,6 +26,8 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
       {
         lng: getLanguage(marketCode),
         fallbackLng: 'en-US',
+        // A property without a hint has '' there; i18next 27 would return the key instead.
+        returnEmptyString: true,
         interpolation: {
           escapeValue: false,
         },
@@ -193,7 +195,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 insurance: 'Försäkring',
                 readMoreAboutInsuranceInNewTab: 'Läs mer om försäkringen (öppnas i ny flik)',
                 personalNumber: 'Personnummer',
-                estimatedAnualMileage: 'Uppskattad körsträcka per år',
+                estimatedAnnualMileage: 'Uppskattad körsträcka per år',
                 showInsurances: 'Visa försäkringar',
                 savePersonalNumberOnThisDevice: 'Spara personnummer på denna enhet',
                 savePersonalNumberOnThisDeviceHelp:
@@ -474,7 +476,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 yes: 'Ja',
                 no: 'nei',
                 logotype: 'Logotype',
-                close: 'Close',
+                close: 'Lukk',
                 showMore: 'Vis mer',
                 readMore: 'Les mer',
                 showMoreInformation: 'Vis mer informasjon',
@@ -504,7 +506,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 showOnGoogleMaps: 'Vis på Google Maps',
                 googleMapsMapAlt: 'Kart',
                 googleMapsPlaceholderInit: 'Vis kart',
-                demoCar: 'Demo Car',
+                demoCar: 'Demobil',
                 demoCarDescription:
                   'En demobil er en bil som har vært utstilt eller som har blitt brukt på annen måte for å vise frem en bestemt modell. Bilene er ofte godt utstyrt og har blitt tatt godt vare på. Dessuten har de vanligvis bare noen få kilometer på seg og har fortsatt garantien på nybilen.',
                 carData: 'Bildata',
@@ -527,7 +529,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                   'Denne bilen tilhører et sentrallager og kan kjøpes gjennom flere fasiliteter.',
                 clickHereToShowContactToAnotherBranch:
                   'Klikk her for å se kontaktdetaljer for et annet forhandler',
-                switchBranch: 'Switch Branch',
+                switchBranch: 'Bytt forhandler',
                 switchBranchDescription: 'Velg filialen du vil vise kontaktdetaljer for.',
                 selectBranch: 'Choose Branch',
                 chooseSelectedBranch: 'Velg valgt gren',
@@ -556,7 +558,7 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 insurance: 'Forsikring',
                 readMoreAboutInsuranceInNewTab: 'Les mer om forsikring (åpnes i ny fane)',
                 personalNumber: 'Personnummer',
-                estimatedAnualMileage: 'Estimert kjørelengde per år',
+                estimatedAnnualMileage: 'Estimert kjørelengde per år',
                 showInsurances: 'Vis forsikringer',
                 savePersonalNumberOnThisDevice: 'Lagre personlig nummer på denne enheten',
                 savePersonalNumberOnThisDeviceHelp:
@@ -566,14 +568,14 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 openPrePurchaseInformationInNewTab:
                   'Informasjon og vilkår før kjøp (åpnes i ny fane)',
                 insuranceIncludes: 'Forsikringen inkluderer',
-                addInsuranceHeading: 'Add',
+                addInsuranceHeading: 'Legg til',
                 financialOptions: {
                   otherFinancialOptions: 'Andre finansieringsalternativer',
                   privateLease: 'PrivateLease',
                   businessLease: 'Etagslease',
                   monthlyCost: 'Månedlig kostnad',
                   bindingTime: 'Bindingstid',
-                  annualMileage: 'Annual Mileage',
+                  annualMileage: 'Årlig kjørelengde',
                   payInInstallments: 'Betal i avdrag',
                   payInInstallmentsDetailed: 'Betal delvis {{amount}} i {{duration}} måneder',
                   disclaimer: 'Beregnet til {{interest}} rente.',
@@ -738,10 +740,10 @@ export const initializeI18n = (marketCode: MarketCode = 'SE') => {
                 error404: '404',
                 showingNumberOfResults_one: 'Viser {{current}} av {{count}} resultater',
                 showingNumberOfResults_other: 'Viser {{current}} av {{count}} resultater',
-                closeModal: 'Close Modal',
+                closeModal: 'Lukk modal',
                 closePanel: 'Lukk panel',
                 goToHeading: 'Gå til {{heading}}',
-                openDocument: 'Åpne {{dokument}}',
+                openDocument: 'Åpne {{document}}',
                 previousImage: 'Forrige bilde',
                 nextImage: 'Neste bilde',
                 goToImageIndex: 'Gå til bilde {{index}}',

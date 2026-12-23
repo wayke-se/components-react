@@ -133,14 +133,14 @@ const InsuranceModal = ({ onClose, provider }: InsuranceModalProps) => {
               </InputGroupColumn>
               <InputGroupColumn>
                 <InputLabel htmlFor="input-insurance-mileage">
-                  {t('item.estimatedAnualMileage')}
+                  {t('item.estimatedAnnualMileage')}
                 </InputLabel>
                 <InputSelect
                   value={form.drivingDistance}
                   onChange={onChangeDrivingDistance}
                   options={options}
                   unit="mil"
-                  title={t('item.estimatedAnualMileage')}
+                  title={t('item.estimatedAnnualMileage')}
                 />
               </InputGroupColumn>
             </InputGroup>
